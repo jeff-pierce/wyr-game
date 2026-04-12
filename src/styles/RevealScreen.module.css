@@ -1,0 +1,100 @@
+.title {
+  margin: 0 0 1rem;
+  font-family: "Bricolage Grotesque", sans-serif;
+}
+
+.cardsWrap {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.7rem;
+}
+
+.flipCard {
+  perspective: 1000px;
+  min-height: 88px;
+}
+
+.flipInner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 88px;
+  transform-style: preserve-3d;
+  transition: transform 0.6s ease;
+}
+
+.flipped {
+  transform: rotateY(180deg);
+}
+
+.flipFront,
+.flipBack {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  border: 1px solid #334a66;
+  display: grid;
+  place-items: center;
+  backface-visibility: hidden;
+  text-align: center;
+  padding: 0.4rem;
+  font-weight: 700;
+}
+
+.flipFront {
+  background: #172537;
+}
+
+.flipBack {
+  background: #294a44;
+  border-color: #3a7d71;
+  transform: rotateY(180deg);
+}
+
+.summary {
+  margin-top: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.8rem;
+  background: rgba(9, 16, 28, 0.45);
+}
+
+.summary h3 {
+  margin: 0 0 0.4rem;
+}
+
+.summary p {
+  margin: 0.2rem 0;
+  color: var(--muted);
+}
+
+.list {
+  margin: 0;
+  padding-left: 1rem;
+}
+
+.roast {
+  margin-top: 0.9rem;
+  padding: 0.9rem;
+  border-radius: 12px;
+  border: 1px solid rgba(247, 184, 1, 0.5);
+  background: rgba(247, 184, 1, 0.12);
+  color: #ffe7a1;
+}
+
+.nextButton {
+  margin-top: 1rem;
+  width: 100%;
+  border: none;
+  border-radius: 14px;
+  padding: 0.8rem 0.95rem;
+  font-weight: 800;
+  background: linear-gradient(120deg, var(--accent), #18b096);
+  color: #032f29;
+}
+
+.wait {
+  color: var(--muted);
+  text-align: center;
+  margin: 1rem 0 0;
+}

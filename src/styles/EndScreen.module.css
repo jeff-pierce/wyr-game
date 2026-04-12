@@ -1,0 +1,69 @@
+.title {
+  margin: 0;
+  font-family: "Bricolage Grotesque", sans-serif;
+}
+
+.winner {
+  margin: 0.7rem 0 1rem;
+  color: #ffe7a1;
+  font-weight: 700;
+}
+
+.block {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgba(7, 12, 22, 0.5);
+  padding: 0.85rem;
+  margin-bottom: 0.9rem;
+}
+
+.block h3 {
+  margin: 0 0 0.45rem;
+}
+
+.list {
+  margin: 0;
+  padding-left: 1.15rem;
+}
+
+.roastCard {
+  border: 1px solid #315372;
+  border-radius: 12px;
+  background: #142235;
+  padding: 0.7rem;
+  margin-bottom: 0.55rem;
+}
+
+.roastCard h4 {
+  margin: 0 0 0.35rem;
+}
+
+.roastCard p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.signoff {
+  margin: 0.7rem 0 0.4rem;
+  color: #caefea;
+  font-weight: 600;
+}
+
+.tagline {
+  margin: 0 0 1rem;
+  color: var(--muted);
+}
+
+.playAgain {
+  width: 100%;
+  border: none;
+  border-radius: 14px;
+  padding: 0.85rem;
+  background: linear-gradient(120deg, var(--accent), #20b29a);
+  color: #04352e;
+  font-weight: 800;
+}
+
+.pending {
+  color: var(--muted);
+}
