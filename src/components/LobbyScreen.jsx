@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import styles from "../styles/LobbyScreen.module.css";
 
 const THEMES = [
@@ -29,6 +30,33 @@ export default function LobbyScreen({
   onSettingsChange,
   onStartGame,
 }) {
+  const [testEnvironmentCode, setTestEnvironmentCode] = useState("");
+  const [showAdultModeControls, setShowAdultModeControls] = useState(false);
+
+  useEffect(() => {
+    if (room?.settings?.ageMode === "adult") {
+      setShowAdultModeControls(true);
+    }
+  }, [room?.settings?.ageMode]);
+
+  function handleTestEnvironmentInput(value) {
+    const nextValue = value.slice(0, 10);
+    if (nextValue === "18y+") {
+      setShowAdultModeControls(true);
+      setTestEnvironmentCode("");
+      return;
+    }
+    setTestEnvironmentCode(nextValue);
+  }
+
+  function hideAdultModeControls() {
+    setShowAdultModeControls(false);
+    setTestEnvironmentCode("");
+    if (room?.settings?.ageMode === "adult") {
+      onSettingsChange({ ageMode: "family" });
+    }
+  }
+
   if (variant === "home") {
     return (
       <div className="card">
@@ -138,16 +166,42 @@ export default function LobbyScreen({
         ) : null}
 
         <label className={styles.fieldLabel}>
-          Age Mode
-          <select
-            value={settings.ageMode || "family"}
-            disabled={!isHost || room.status !== "lobby"}
-            onChange={(e) => onSettingsChange({ ageMode: e.target.value })}
-          >
-            <option value="family">Family Friendly</option>
-            <option value="adult">Adult (18+)</option>
-          </select>
+          Test Environment
+          <input
+            type="password"
+            value={testEnvironmentCode}
+            placeholder={showAdultModeControls ? "Unlocked" : "Enter test code"}
+            disabled={!isHost || room.status !== "lobby" || showAdultModeControls}
+            onChange={(e) => handleTestEnvironmentInput(e.target.value)}
+            className={styles.testCodeInput}
+          />
         </label>
+
+        {showAdultModeControls ? (
+          <>
+            <label className={styles.fieldLabel}>
+              Age Mode
+              <select
+                value={settings.ageMode || "family"}
+                disabled={!isHost || room.status !== "lobby"}
+                onChange={(e) => onSettingsChange({ ageMode: e.target.value })}
+              >
+                <option value="family">Family Friendly</option>
+                <option value="adult">Adult (18+)</option>
+              </select>
+            </label>
+            <button
+              type="button"
+              className={styles.hideAdultLink}
+              disabled={!isHost || room.status !== "lobby"}
+              onClick={hideAdultModeControls}
+            >
+              Hide 18+ option
+            </button>
+          </>
+        ) : (
+          <p className={styles.helperText}>18+ mode is hidden by default.</p>
+        )}
       </section>
 
       <section className={styles.panel}>

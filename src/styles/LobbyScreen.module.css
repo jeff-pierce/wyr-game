@@ -80,6 +80,32 @@
   width: 100%;
 }
 
+.testCodeInput {
+  max-width: 220px;
+}
+
+.helperText {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.hideAdultLink {
+  border: none;
+  background: transparent;
+  color: #8fc7ff;
+  padding: 0;
+  margin: -0.2rem 0 0.7rem;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.hideAdultLink:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .inlineToggle {
   display: flex;
   align-items: center;
