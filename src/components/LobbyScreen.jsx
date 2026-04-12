@@ -199,9 +199,7 @@ export default function LobbyScreen({
               Hide 18+ option
             </button>
           </>
-        ) : (
-          <p className={styles.helperText}>18+ mode is hidden by default.</p>
-        )}
+        ) : null}
       </section>
 
       <section className={styles.panel}>
