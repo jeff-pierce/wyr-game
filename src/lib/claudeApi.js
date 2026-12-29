@@ -1,53 +1,32 @@
-const ROAST_ENDPOINT = "/.netlify/functions/roast";
+import { auth } from "./firebase";
+
+const ROAST_ENDPOINT = "/api/roast";
 
 async function callRoastFunction(payload) {
-  let response;
-  try {
-    response = await fetch(ROAST_ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-  } catch (err) {
-    console.warn("Roast function unreachable (running without netlify dev?)", err);
-    return "";
-  }
+  const token = await auth.currentUser?.getIdToken();
+  if (!token) throw new Error("Not signed in");
+
+  const response = await fetch(ROAST_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify(payload),
+  });
 
   if (!response.ok) {
-    const text = await response.text();
-    console.error("Roast function error", text);
-    throw new Error("Roast function request failed");
+    throw new Error(`Roast request failed (${response.status})`);
   }
-
-  const data = await response.json();
-  return data.text ?? "";
+  return response.json();
 }
 
-export async function generateRoundRoast({ optionA, optionB, ageMode, playerChoices }) {
-  return callRoastFunction({ type: "round", optionA, optionB, ageMode, playerChoices });
+export async function generateRoundRoast({ questionId, ageMode, players }) {
+  const { text } = await callRoastFunction({ type: "round", questionId, ageMode, players });
+  return text ?? "";
 }
 
-function extractJsonObject(rawText) {
-  const trimmed = rawText.trim();
-  const start = trimmed.indexOf("{");
-  const end = trimmed.lastIndexOf("}");
-  if (start === -1 || end === -1 || end <= start) return null;
-  const candidate = trimmed.slice(start, end + 1);
-  try {
-    return JSON.parse(candidate);
-  } catch (error) {
-    console.error("Failed to parse Claude JSON", error);
-    return null;
+export async function generateFinalRoasts({ ageMode, players }) {
+  const result = await callRoastFunction({ type: "final", ageMode, players });
+  if (!Array.isArray(result?.players) || typeof result.signoff !== "string") {
+    throw new Error("Invalid final roast response");
   }
-}
-
-export async function generateFinalRoasts({ ageMode, playerSummary }) {
-  const text = await callRoastFunction({ type: "final", ageMode, playerSummary });
-
-  const parsed = extractJsonObject(text);
-  if (!parsed || !Array.isArray(parsed.players) || typeof parsed.signoff !== "string") {
-    throw new Error("Invalid final roast response from Claude");
-  }
-
-  return parsed;
+  return result;
 }

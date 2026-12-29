@@ -51,25 +51,6 @@ function toMillis(value) {
   return null;
 }
 
-function buildRoundChoicesSummary(players, answersById) {
-  const optionA = players.filter((p) => answersById[p.id] === "A").map((p) => p.nickname);
-  const optionB = players.filter((p) => answersById[p.id] === "B").map((p) => p.nickname);
-
-  const aText = optionA.length ? optionA.join(", ") : "Nobody";
-  const bText = optionB.length ? optionB.join(", ") : "Nobody";
-
-  let sideTag = "";
-  if (optionA.length === optionB.length) {
-    sideTag = "Both sides were equally divided.";
-  } else {
-    const minority = optionA.length < optionB.length ? optionA : optionB;
-    if (minority.length === 1) sideTag = `${minority[0]} was The Odd One Out.`;
-    if (minority.length > 1) sideTag = `${minority.join(", ")} were The Rebels.`;
-  }
-
-  return `${aText} chose Option A. ${bText} chose Option B. ${sideTag}`.trim();
-}
-
 function computeLeaders(players) {
   if (!players.length) return [];
   const best = Math.max(...players.map((p) => p.totalScore || 0));
@@ -376,14 +357,12 @@ export default function App() {
       await batch.commit();
       console.log("Round ended and scored", room.currentRound);
 
-      const choicesSummary = buildRoundChoicesSummary(activePlayers, answersById);
       let roast = "";
       try {
         roast = await generateRoundRoast({
-          optionA: room.currentQuestion.optionA,
-          optionB: room.currentQuestion.optionB,
+          questionId: room.currentQuestion.id,
           ageMode: room.settings.ageMode,
-          playerChoices: choicesSummary,
+          players: activePlayers.map((p) => ({ nickname: p.nickname, choice: answersById[p.id] })),
         });
       } catch (error) {
         console.error("Round roast generation failed", error);
@@ -472,20 +451,16 @@ export default function App() {
       });
 
       const rounds = Array.from({ length: room.settings.rounds }, (_, i) => i + 1);
-      const summary = activePlayers
-        .map((player) => {
-          const picks = rounds
-            .map((roundNo) => `R${roundNo}:${player.answers?.[String(roundNo)] || "-"}`)
-            .join(", ");
-          return `${player.nickname} => ${picks}`;
-        })
-        .join(" | ");
+      const playerPicks = activePlayers.map((player) => ({
+        nickname: player.nickname,
+        picks: rounds.map((roundNo) => player.answers?.[String(roundNo)] || null),
+      }));
 
       let finalResult;
       try {
         finalResult = await generateFinalRoasts({
           ageMode: room.settings.ageMode,
-          playerSummary: summary,
+          players: playerPicks,
         });
       } catch (error) {
         console.error("Final roast generation failed", error);
